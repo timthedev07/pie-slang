@@ -625,6 +625,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const fnameInput = document.getElementById("filename-input");
   const eyeIcon = document.getElementById("eye-icon");
   const eyeSlashIcon = document.getElementById("eye-slash-icon");
+  const libPicker = document.getElementById("lib-picker");
 
   const savedFname = localStorage.getItem("pie-playground-filename");
   const _showLibOutput =
@@ -698,5 +699,10 @@ document.addEventListener("DOMContentLoaded", () => {
   fnameInput.addEventListener("input", () => {
     const fname = fnameInput.value.trim();
     localStorage.setItem("pie-playground-filename", fname);
+  });
+
+  libPicker.addEventListener("change", (e) => {
+    const v = e.target.value || ""; // if v empty str -> no lib
+    localStorage.setItem("pie-playground-selected-lib", v);
   });
 });
