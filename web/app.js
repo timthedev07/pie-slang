@@ -338,7 +338,6 @@ const status = document.getElementById("status-pill");
 const previewSummary = document.getElementById("preview-summary");
 const previewOutput = document.getElementById("preview-output");
 
-let diagnosticsWorker = null;
 let monacoApi = null;
 
 function setStatus(message) {
@@ -364,80 +363,6 @@ function renderPreviewText(text, tone) {
   } else {
     previewOutput.textContent = text;
   }
-}
-
-function applyDiagnostics(monaco, editor, payload) {
-  const { diagnostics, pretty } = payload;
-  const model = editor.getModel();
-
-  const markers = diagnostics.map((d) => ({
-    startLineNumber: d.startLineNumber,
-    startColumn: d.startColumn,
-    endLineNumber: d.endLineNumber,
-    endColumn: d.endColumn,
-    message: d.message,
-    severity:
-      d.severity === "warning"
-        ? monaco.MarkerSeverity.Warning
-        : monaco.MarkerSeverity.Error,
-  }));
-
-  monaco.editor.setModelMarkers(model, "pie-playground", markers);
-
-  if (diagnostics.length === 0) {
-    setSummary("SUCCESS", "success");
-    setStatus("All clear");
-    renderPreviewText(pretty?.trim() ?? undefined, "success");
-    return;
-  }
-
-  const primary = diagnostics[0];
-  const tone = primary.severity === "warning" ? "warning" : "error";
-  const label = tone === "warning" ? "WARNING" : "ERROR";
-  const statusLabel =
-    diagnostics.length > 1
-      ? `${diagnostics.length} issues`
-      : tone === "warning"
-        ? "Warning found"
-        : "Issue found";
-
-  setSummary(label, tone);
-  setStatus(statusLabel);
-  const location = `Line ${primary.startLineNumber}, Col ${primary.startColumn}`;
-  renderPreviewText(`${location}\n${primary.message}`, tone);
-}
-
-function initializeDiagnostics(editor) {
-  if (!("Worker" in window)) {
-    setSummary("Diagnostics unavailable in this browser.", "warning");
-    return null;
-  }
-
-  const worker = new Worker("diagnostics-worker.js", { type: "module" });
-  worker.onmessage = (event) => {
-    const { type, payload } = event.data;
-    if (type === "diagnostics" && monacoApi) {
-      applyDiagnostics(monacoApi, editor, payload);
-    }
-  };
-
-  worker.onerror = (error) => {
-    console.error("Worker error event:", error);
-    console.error("Error details:", {
-      message: error.message,
-      filename: error.filename,
-      lineno: error.lineno,
-      colno: error.colno,
-    });
-    setSummary("Diagnostics worker crashed.", "error");
-    setStatus("Diagnostics error");
-    renderPreviewText(
-      `Worker failed to load. Check browser console for details.\nError: ${error.message || "Unknown error"}`,
-      "error",
-    );
-  };
-
-  return worker;
 }
 
 function initializeEditor(monaco, registerLanguage) {
@@ -490,21 +415,10 @@ function initializeEditor(monaco, registerLanguage) {
     setStatus("Typing…");
   }, 120);
 
-  const queueDiagnostics = debounce((text) => {
-    setSummary("Running checks…", "warning");
-    if (diagnosticsWorker) {
-      diagnosticsWorker.postMessage({
-        type: "analyze",
-        payload: { source: text },
-      });
-    }
-  }, 220);
-
   editor.onDidChangeModelContent(() => {
     const content = editor.getValue();
     localStorage.setItem("pie-playground-source", content);
     debounced(content);
-    queueDiagnostics(content);
   });
 
   editor.onDidBlurEditorWidget(() => {
@@ -589,7 +503,6 @@ async function boot() {
     }
 
     const editor = initializeEditor(monacoApi, registerPieLanguage);
-    diagnosticsWorker = initializeDiagnostics(editor);
     initializeExamplePicker(editor);
 
     const lspClient = await initializeLSP(
@@ -597,13 +510,6 @@ async function boot() {
       monacoApi,
       editor,
     );
-
-    if (diagnosticsWorker) {
-      diagnosticsWorker.postMessage({
-        type: "analyze",
-        payload: { source: editor.getValue() },
-      });
-    }
     window.__pieEditor = editor;
     window.__pieLSPClient = lspClient;
   });
