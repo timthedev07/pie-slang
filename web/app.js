@@ -1,3 +1,5 @@
+let showLibOutput = false;
+
 const EXT = ".pie";
 const examples = {
   "Hello World": `(claim zero Nat)
@@ -621,14 +623,46 @@ document.addEventListener("DOMContentLoaded", () => {
   const downloadBtn = document.getElementById("download-btn");
   const formatBtn = document.getElementById("format-btn");
   const fnameInput = document.getElementById("filename-input");
+  const eyeIcon = document.getElementById("eye-icon");
+  const eyeSlashIcon = document.getElementById("eye-slash-icon");
 
   const savedFname = localStorage.getItem("pie-playground-filename");
+  const _showLibOutput =
+    localStorage.getItem("pie-playground-show-lib-output") === "true";
+
   if (savedFname) {
     fnameInput.value = savedFname;
   } else {
     fnameInput.value = "script";
     localStorage.setItem("pie-playground-filename", "script");
   }
+
+  showLibOutput = _showLibOutput;
+  if (_showLibOutput) {
+    eyeIcon.style.display = "none";
+    eyeSlashIcon.style.display = "inline";
+    document.body.classList.add("show-lib-output");
+  } else {
+    eyeIcon.style.display = "inline";
+    eyeSlashIcon.style.display = "none";
+    document.body.classList.remove("show-lib-output");
+  }
+
+  document.getElementById("hide-output-btn").addEventListener("click", () => {
+    const currentlyShown = document.body.classList.toggle("show-lib-output");
+    if (currentlyShown) {
+      eyeIcon.style.display = "none";
+      eyeSlashIcon.style.display = "inline";
+    } else {
+      eyeIcon.style.display = "inline";
+      eyeSlashIcon.style.display = "none";
+    }
+    localStorage.setItem(
+      "pie-playground-show-lib-output",
+      currentlyShown.toString(),
+    );
+    showLibOutput = currentlyShown;
+  });
 
   downloadBtn.addEventListener("click", () => {
     const editor = window.__pieEditor;
