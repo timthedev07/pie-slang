@@ -81,8 +81,31 @@ body {
   grid-row: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-direction: column;
+}
+.header-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.header-bottom {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--bg-editor);
+  border-radius: 10px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(7.1px);
+  -webkit-backdrop-filter: blur(7.1px);
+  border: var(--border) 1px solid;
 }
 
 .editor-title {
@@ -170,10 +193,7 @@ body {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: all 200ms ease;
   outline: none;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -198,14 +218,12 @@ body {
 }
 
 .btn {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid var(--border);
+  /* background: rgba(15, 23, 42, 0.6); */
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 10px;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: all 0.2s ease;
   outline: none;
   display: flex;
   align-items: center;
@@ -214,25 +232,71 @@ body {
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
-}
-
-#download-btn {
   color: var(--text-primary);
 }
 
-#download-btn:hover {
-  background: rgba(15, 23, 42, 0.8);
-  border-color: var(--accent);
+input {
+  font-family: var(--font-sans);
+  background: transparent;
+  border: 1px solid;
+  transition: all 200ms ease;
+  border-color: transparent transparent var(--border) transparent;
+  color: var(--text-primary);
+  padding: 0px 0px 4px 0px;
+  outline: none;
+  appearance: none;
+  font-size: 13px;
+  font-weight: 500;
 }
 
-#format-btn {
+input:focus {
+  border-color: transparent transparent var(--accent) transparent;
+  transition: all 200ms ease;
+}
+
+input#filename-input {
+  /* monospace */
+  font-family: Menlo, "Fira Code", "JetBrains Mono", monospace;
+}
+
+span#filename-extension {
+  font-family: Menlo, "Fira Code", "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-left: -4px;
+}
+
+select#lib-picker {
+  padding-right: 128px;
+  background: transparent;
   color: var(--text-primary);
+  border: 0px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 200ms ease;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+select#lib-picker:hover {
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='currentColor' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  color: var(--accent);
+}
+
+.btn:hover {
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+  color: var(--accent);
+}
+
+#hide-output-btn {
   margin-left: auto;
-}
-
-#format-btn:hover {
-  background: rgba(15, 23, 42, 0.8);
-  border-color: var(--accent);
 }
 
 @media (max-width: 1024px) {
