@@ -268,7 +268,7 @@ span#filename-extension {
 }
 
 select#lib-picker {
-  padding-right: 128px;
+  padding-right: 72px;
   background: transparent;
   color: var(--text-primary);
   border: 0px;
