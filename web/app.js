@@ -1,3 +1,4 @@
+const EXT = ".pie";
 const examples = {
   "Hello World": `(claim zero Nat)
 (define zero zero)
@@ -616,11 +617,20 @@ function debounce(fn, delay) {
 
 boot();
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", () => {
   const downloadBtn = document.getElementById("download-btn");
   const formatBtn = document.getElementById("format-btn");
+  const fnameInput = document.getElementById("filename-input");
 
-  downloadBtn.addEventListener("click", function () {
+  const savedFname = localStorage.getItem("pie-playground-filename");
+  if (savedFname) {
+    fnameInput.value = savedFname;
+  } else {
+    fnameInput.value = "script";
+    localStorage.setItem("pie-playground-filename", "script");
+  }
+
+  downloadBtn.addEventListener("click", () => {
     const editor = window.__pieEditor;
     if (!editor) {
       // todo: when refactored with react; use proper modal
@@ -631,22 +641,28 @@ document.addEventListener("DOMContentLoaded", function () {
     const sourceCode = editor.getValue();
     const blob = new Blob([sourceCode], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
+    const fname = fnameInput.value.trim() || "script";
 
     const a = document.createElement("a");
     a.href = url;
-    a.download = "program.pie";
+    a.download = fname + EXT;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   });
 
-  formatBtn.addEventListener("click", function () {
+  formatBtn.addEventListener("click", () => {
     const editor = window.__pieEditor;
     if (!editor) {
       return alert("Editor not initialised yet.");
     }
 
     editor.getAction("editor.action.formatDocument").run();
+  });
+
+  fnameInput.addEventListener("input", () => {
+    const fname = fnameInput.value.trim();
+    localStorage.setItem("pie-playground-filename", fname);
   });
 });
